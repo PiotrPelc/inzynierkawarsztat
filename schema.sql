@@ -1,3 +1,4 @@
+
 CREATE DATABASE IF NOT EXISTS warsztat
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
@@ -102,81 +103,6 @@ CREATE TABLE IF NOT EXISTS appointments (
         (workstation_id, status, starts_at, ends_at),
     INDEX idx_appointments_customer (customer_id, starts_at)
 ) ENGINE=InnoDB;
-
-INSERT INTO services (name, duration_minutes)
-SELECT 'Wymiana oleju', 30
-WHERE NOT EXISTS (
-    SELECT 1 FROM services WHERE name = 'Wymiana oleju'
-);
-
-INSERT INTO services (name, duration_minutes)
-SELECT 'Wymiana opon', 60
-WHERE NOT EXISTS (
-    SELECT 1 FROM services WHERE name = 'Wymiana opon'
-);
-
-INSERT INTO services (name, duration_minutes)
-SELECT 'Diagnostyka komputerowa', 50
-WHERE NOT EXISTS (
-    SELECT 1 FROM services WHERE name = 'Diagnostyka komputerowa'
-);
-
-INSERT INTO workstations (name)
-SELECT 'Stanowisko 1'
-WHERE NOT EXISTS (
-    SELECT 1 FROM workstations WHERE name = 'Stanowisko 1'
-);
-
-INSERT INTO workstations (name)
-SELECT 'Stanowisko 2'
-WHERE NOT EXISTS (
-    SELECT 1 FROM workstations WHERE name = 'Stanowisko 2'
-);
-
-INSERT INTO workstation_hours
-    (workstation_id, weekday, start_time, end_time)
-SELECT w.id, d.weekday, '08:00:00', '16:00:00'
-FROM workstations w
-CROSS JOIN (
-    SELECT 1 AS weekday UNION ALL
-    SELECT 2 UNION ALL SELECT 3 UNION ALL
-    SELECT 4 UNION ALL SELECT 5
-) d
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM workstation_hours h
-    WHERE h.workstation_id = w.id
-);
-
-INSERT IGNORE INTO car_types (name) VALUES
-    ('Hatchback'), ('Sedan'), ('Kombi'), ('SUV'), ('Van');
-
-INSERT IGNORE INTO wheel_sizes (size_inch) VALUES
-    (15), (16), (17), (18), (19), (20), (21);
-
-UPDATE services
-SET depends_on_car_type = 1, depends_on_wheel_size = 1
-WHERE name = 'Wymiana opon'
-  AND NOT EXISTS (
-      SELECT 1 FROM service_variants v WHERE v.service_id = services.id
-  );
-
-INSERT IGNORE INTO service_variants
-    (service_id, car_type_id, wheel_size_id, duration_minutes)
-SELECT s.id, c.id, w.id,
-       50
-       + CASE c.name WHEN 'Kombi' THEN 10 WHEN 'SUV' THEN 10 WHEN 'Van' THEN 20 ELSE 0 END
-       + CASE WHEN w.size_inch >= 21 THEN 30
-              WHEN w.size_inch >= 19 THEN 20
-              WHEN w.size_inch >= 17 THEN 10
-              ELSE 0 END
-FROM services s
-CROSS JOIN car_types c
-CROSS JOIN wheel_sizes w
-WHERE s.name = 'Wymiana opon'
-  AND NOT EXISTS (
-      SELECT 1 FROM service_variants v WHERE v.service_id = s.id
-  );
 
 CREATE TABLE IF NOT EXISTS admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
